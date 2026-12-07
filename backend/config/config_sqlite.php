@@ -11,7 +11,7 @@ if (is_readable($envPath)) {
 }
 
 define('DB_PATH', __DIR__ . '/glamping.db');
-define('JWT_SECRET', $env['JWT_SECRET'] ?? 'change-this-secret-in-env');
+define('JWT_SECRET', getenv('JWT_SECRET') ?: ($env['JWT_SECRET'] ?? 'change-this-secret-in-env'));
 
 // CORS Headers
 header('Access-Control-Allow-Origin: http://localhost');
