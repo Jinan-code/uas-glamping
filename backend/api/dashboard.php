@@ -26,10 +26,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['act
     $stmt = $conn->prepare("
         SELECT COUNT(*) as today_bookings
         FROM bookings
-        WHERE DATE(created_at) = ?
+        WHERE (DATE(created_at) = ? OR start_date = ?)
           AND status IN ('pending', 'confirmed')
     ");
-    $stmt->execute([$today]);
+    $stmt->execute([$today, $today]);
     $todayStats = $stmt->fetch(PDO::FETCH_ASSOC);
     
     // Pending cancellations

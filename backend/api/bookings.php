@@ -199,9 +199,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['act
         FROM bookings b
         JOIN equipment e ON b.equipment_id = e.id
         JOIN users u ON b.user_id = u.id
-        WHERE DATE(b.created_at) = ? AND b.status IN ('pending', 'confirmed')
+        WHERE (DATE(b.created_at) = ? OR b.start_date = ?) AND b.status IN ('pending', 'confirmed')
+        ORDER BY b.created_at DESC
     ");
-    $stmt->execute([$today]);
+    $stmt->execute([$today, $today]);
     $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     sendJSON($bookings);
