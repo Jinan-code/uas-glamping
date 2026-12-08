@@ -10,7 +10,16 @@ if (is_readable($envPath)) {
     }
 }
 
-define('DB_PATH', __DIR__ . '/glamping.db');
+// DB_PATH can point to a persistent volume (e.g. /data/glamping.db) so data survives redeploys.
+// On first use the bundled database is copied there as the seed.
+$seedDb = __DIR__ . '/glamping.db';
+$dbPath = getenv('DB_PATH') ?: ($env['DB_PATH'] ?? $seedDb);
+if ($dbPath !== $seedDb && !file_exists($dbPath)) {
+    $dir = dirname($dbPath);
+    if (!is_dir($dir)) @mkdir($dir, 0775, true);
+    @copy($seedDb, $dbPath);
+}
+define('DB_PATH', $dbPath);
 define('JWT_SECRET', getenv('JWT_SECRET') ?: ($env['JWT_SECRET'] ?? 'change-this-secret-in-env'));
 
 // CORS Headers
