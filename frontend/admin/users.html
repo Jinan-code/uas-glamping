@@ -83,7 +83,7 @@
         </div>
     </div>
 
-    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/app.js?v=9"></script>
     <script>
         if (!requireAuth()) window.location.href = '../login.html';
         if (!requireRole('admin')) window.location.href = '../index.html';
@@ -119,9 +119,9 @@
                         <tbody>
                             ${users.map(u => `
                                 <tr>
-                                    <td>${u.name}</td>
-                                    <td>${u.email}</td>
-                                    <td>${u.phone || '-'}</td>
+                                    <td>${escapeHtml(u.name)}</td>
+                                    <td>${escapeHtml(u.email)}</td>
+                                    <td>${escapeHtml(u.phone || '-')}</td>
                                     <td>${roleBadge[u.role]}</td>
                                     <td>${formatDate(u.created_at)}</td>
                                     <td>

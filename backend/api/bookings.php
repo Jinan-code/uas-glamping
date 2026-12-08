@@ -199,9 +199,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['act
         FROM bookings b
         JOIN equipment e ON b.equipment_id = e.id
         JOIN users u ON b.user_id = u.id
-        WHERE DATE(b.created_at) = ? AND b.status IN ('pending', 'confirmed')
+        WHERE (DATE(b.created_at) = ? OR b.start_date = ?) AND b.status IN ('pending', 'confirmed')
+        ORDER BY b.created_at DESC
     ");
-    $stmt->execute([$today]);
+    $stmt->execute([$today, $today]);
     $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     sendJSON($bookings);
@@ -231,6 +232,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
         sendJSON(['message' => 'Booking sudah dibatalkan'], 400);
     }
     
+    $reason = trim((string)($data['reason'] ?? ''));
+    if ($reason === '') {
+        sendJSON(['message' => 'Alasan pembatalan wajib diisi'], 400);
+    }
+    if (mb_strlen($reason) > 500) {
+        sendJSON(['message' => 'Alasan pembatalan maksimal 500 karakter'], 400);
+    }
+    
     // Check existing cancellation
     $stmt = $conn->prepare("SELECT id FROM cancellations WHERE booking_id = ?");
     $stmt->execute([$data['booking_id']]);
@@ -252,7 +261,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
     ");
     $stmt->execute([
         $data['booking_id'],
-        $data['reason'],
+        $reason,
         $refund['refund_amount'],
         $refund['refund_percentage']
     ]);

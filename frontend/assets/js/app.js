@@ -293,3 +293,20 @@ function createParticles() {
         particlesContainer.appendChild(particle);
     }
 }
+
+
+const CANCELLATION_REASONS = {
+    perubahan_rencana: 'Perubahan rencana perjalanan',
+    cuaca_buruk: 'Cuaca buruk / tidak mendukung',
+    sakit: 'Sakit / masalah kesehatan',
+    darurat_keluarga: 'Darurat keluarga / urusan mendadak',
+    budget: 'Alasan anggaran / keuangan',
+    peralatan_tidak_sesuai: 'Peralatan tidak sesuai kebutuhan',
+    lokasi_akses: 'Masalah akses / lokasi sulit dijangkau'
+};
+function formatCancellationReason(r) {
+    return r ? (CANCELLATION_REASONS[r] || r) : '-';
+}
+function escapeHtml(v) {
+    return (v == null ? '' : String(v)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}

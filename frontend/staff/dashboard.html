@@ -65,7 +65,7 @@
         </div>
     </section>
 
-    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/app.js?v=9"></script>
     <script>
         if (!requireAuth()) window.location.href = '../login.html';
         if (!requireRole('staff', 'admin')) window.location.href = '../index.html';
@@ -91,7 +91,7 @@
                             <thead>
                                 <tr>
                                     <th>Kode</th>
-                                    <th>User</th>
+                                    <th>User / Kontak</th>
                                     <th>Peralatan</th>
                                     <th>Jumlah</th>
                                     <th>Tanggal</th>
@@ -100,9 +100,9 @@
                             <tbody>
                                 ${today.map(b => `
                                     <tr>
-                                        <td>${b.booking_code}</td>
-                                        <td>${b.user_name}</td>
-                                        <td>${b.equipment_name}</td>
+                                        <td>${escapeHtml(b.booking_code)}</td>
+                                        <td>${escapeHtml(b.user_name)}<br><small>Kontak: ${escapeHtml(b.contact_name || '-')} · ${escapeHtml(b.contact_phone || '-')}</small></td>
+                                        <td>${escapeHtml(b.equipment_name)}</td>
                                         <td>${b.quantity} unit</td>
                                         <td>${formatDate(b.start_date)} - ${formatDate(b.end_date)}</td>
                                     </tr>
@@ -124,7 +124,7 @@
                             <thead>
                                 <tr>
                                     <th>Kode Booking</th>
-                                    <th>User</th>
+                                    <th>User / Kontak</th>
                                     <th>Peralatan</th>
                                     <th>Alasan</th>
                                     <th>Refund</th>
@@ -134,10 +134,10 @@
                             <tbody>
                                 ${cancellations.map(c => `
                                     <tr>
-                                        <td>${c.booking_code}</td>
-                                        <td>${c.user_name}</td>
-                                        <td>${c.equipment_name}</td>
-                                        <td>${c.reason}</td>
+                                        <td>${escapeHtml(c.booking_code)}</td>
+                                        <td>${escapeHtml(c.user_name)}<br><small>Kontak: ${escapeHtml(c.contact_name || '-')} · ${escapeHtml(c.contact_phone || '-')}</small></td>
+                                        <td>${escapeHtml(c.equipment_name)}</td>
+                                        <td>${escapeHtml(formatCancellationReason(c.reason))}</td>
                                         <td>${formatCurrency(c.refund_amount)} (${c.refund_percentage}%)</td>
                                         <td>
                                             <button class="btn btn-primary" onclick="processCancellation(${c.id}, 'approved')">Terima</button>
@@ -150,7 +150,7 @@
                     `;
                 }
             } catch (error) {
-                alert(error.message);
+                showToast(error.message, "error");
             }
         }
         
@@ -172,6 +172,7 @@
         }
         
         loadDashboard();
+        setInterval(loadDashboard, 15000);
     </script>
 </body>
 </html>
