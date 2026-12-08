@@ -34,7 +34,7 @@
         </div>
     </section>
 
-    <script src="../assets/js/app.js?v=4"></script>
+    <script src="../assets/js/app.js?v=9"></script>
     <script>
         if (!requireAuth()) window.location.href = '../login.html';
         if (!requireRole('staff', 'admin')) window.location.href = '../index.html';
@@ -72,6 +72,7 @@ async function loadBookings() {
                         <th>Total</th>
                         <th>Status</th>
                          <th>Asuransi</th>
+                         <th>Alasan Pembatalan</th>
                          <th>Aksi</th>
                     </tr>
                 </thead>
@@ -85,6 +86,7 @@ async function loadBookings() {
                             <td>${formatCurrency(parseFloat(b.total_price) + parseFloat(b.insurance_fee))}</td>
                             <td>${statusBadge[b.status]}</td>
                              <td>${b.has_insurance ? '✓' : '-'}</td>
+                             <td>${escapeHtml(formatCancellationReason(b.cancellation_reason))}</td>
                              <td>${b.status === 'pending' ? `<button class="btn btn-primary" onclick="confirmBooking(${b.id})">Konfirmasi</button>` : ''} ${b.status === 'confirmed' || b.status === 'completed' ? `<button class="btn btn-outline" onclick="recordCondition(${b.id})">Kondisi alat</button>` : ''} ${b.payment_status !== 'paid' && b.status !== 'cancelled' ? `<button class="btn btn-success" onclick="markPaid(${b.id})">Tandai Lunas</button>` : ''}</td>
                         </tr>
                     `).join('')}

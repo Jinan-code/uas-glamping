@@ -231,6 +231,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
         sendJSON(['message' => 'Booking sudah dibatalkan'], 400);
     }
     
+    $reason = trim((string)($data['reason'] ?? ''));
+    if ($reason === '') {
+        sendJSON(['message' => 'Alasan pembatalan wajib diisi'], 400);
+    }
+    if (mb_strlen($reason) > 500) {
+        sendJSON(['message' => 'Alasan pembatalan maksimal 500 karakter'], 400);
+    }
+    
     // Check existing cancellation
     $stmt = $conn->prepare("SELECT id FROM cancellations WHERE booking_id = ?");
     $stmt->execute([$data['booking_id']]);
@@ -252,7 +260,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
     ");
     $stmt->execute([
         $data['booking_id'],
-        $data['reason'],
+        $reason,
         $refund['refund_amount'],
         $refund['refund_percentage']
     ]);
