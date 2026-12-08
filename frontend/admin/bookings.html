@@ -50,6 +50,14 @@ async function loadBookings() {
             return;
         }
         
+        const paymentLabel = { pending: 'Belum bayar', paid: 'Lunas', refunded: 'Refund' };
+        const cancellationLabel = { pending: 'Menunggu', approved: 'Disetujui', rejected: 'Ditolak' };
+        const cancellationCell = b => b.cancellation_status
+            ? `<strong>${cancellationLabel[b.cancellation_status] || escapeHtml(b.cancellation_status)}</strong><br><small>${escapeHtml(formatCancellationReason(b.cancellation_reason))}</small>${b.refund_amount ? `<br><small>Refund ${formatCurrency(b.refund_amount)}</small>` : ''}`
+            : '-';
+        const conditionCell = b => (b.return_condition || b.damage_notes || parseFloat(b.replacement_fee) > 0)
+            ? `<small>Keluar: ${escapeHtml(b.checkout_condition || '-')}<br>Kembali: ${escapeHtml(b.return_condition || '-')}${b.damage_notes ? `<br>Catatan: ${escapeHtml(b.damage_notes)}` : ''}${parseFloat(b.replacement_fee) > 0 ? `<br>Ganti rugi: ${formatCurrency(b.replacement_fee)}` : ''}</small>`
+            : '-';
         const statusBadge = {
             'pending': '<span class="badge badge-warning">Menunggu</span>',
             'confirmed': '<span class="badge badge-success">Dikonfirmasi</span>',
@@ -66,27 +74,31 @@ async function loadBookings() {
                 <thead>
                     <tr>
                         <th>Kode</th>
-                        <th>User</th>
+                        <th>User / Kontak</th>
                         <th>Peralatan</th>
                         <th>Tanggal</th>
                         <th>Total</th>
                         <th>Status</th>
+                        <th>Pembayaran</th>
                          <th>Asuransi</th>
-                         <th>Alasan Pembatalan</th>
+                         <th>Pembatalan</th>
+                         <th>Kondisi Alat</th>
                          <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     ${bookings.map(b => `
                         <tr>
-                            <td>${b.booking_code}</td>
-                            <td>${b.user_name}<br><small>${b.user_email}</small></td>
-                            <td>${b.equipment_name}<br><small>${b.quantity} unit</small></td>
+                            <td>${escapeHtml(b.booking_code)}</td>
+                            <td>${escapeHtml(b.user_name)}<br><small>${escapeHtml(b.user_email)}</small><br><small>Kontak: ${escapeHtml(b.contact_name || '-')} · ${escapeHtml(b.contact_phone || '-')} · ${escapeHtml(b.contact_email || '-')}</small></td>
+                            <td>${escapeHtml(b.equipment_name)}<br><small>${b.quantity} unit</small></td>
                             <td>${formatDate(b.start_date)}<br>- ${formatDate(b.end_date)}</td>
                             <td>${formatCurrency(parseFloat(b.total_price) + parseFloat(b.insurance_fee))}</td>
-                            <td>${statusBadge[b.status]}</td>
+                            <td>${statusBadge[b.status] || escapeHtml(b.status)}</td>
+                            <td>${paymentLabel[b.payment_status] || escapeHtml(b.payment_status || '-')}</td>
                              <td>${b.has_insurance ? '✓' : '-'}</td>
-                             <td>${escapeHtml(formatCancellationReason(b.cancellation_reason))}</td>
+                             <td>${cancellationCell(b)}</td>
+                             <td>${conditionCell(b)}</td>
                              <td>${b.status === 'pending' ? `<button class="btn btn-primary" onclick="confirmBooking(${b.id})">Konfirmasi</button>` : ''} ${b.status === 'confirmed' || b.status === 'completed' ? `<button class="btn btn-outline" onclick="recordCondition(${b.id})">Kondisi alat</button>` : ''} ${b.payment_status !== 'paid' && b.status !== 'cancelled' ? `<button class="btn btn-success" onclick="markPaid(${b.id})">Tandai Lunas</button>` : ''}</td>
                         </tr>
                     `).join('')}
@@ -94,7 +106,7 @@ async function loadBookings() {
             </table>
         `;
     } catch (error) {
-        alert(error.message);
+        showToast(error.message, "error");
     }
 }
 
